@@ -1,0 +1,29 @@
+Lens calibration data in Grain
+
+Lensfun database, Lensfun project and calibration contributors.
+Lensfun v0.3.4, source revision 101c745e847a5de4a1e569a94368ce2027198598.
+https://github.com/lensfun/lensfun/tree/101c745e847a5de4a1e569a94368ce2027198598/data/db
+
+The Lensfun database and Grain's extracted calibration data in profiles.js
+are available under Creative Commons Attribution-ShareAlike 3.0 Unported.
+https://creativecommons.org/licenses/by-sa/3.0/
+The full licence is available at /vendor/lensfun/CC-BY-SA-3.0.txt.
+The original database with its contributor comments and licence is available at
+/vendor/lensfun/source-data.tar.gz.
+
+Changes made for Grain: camera and mount records, model aliases, measured
+distortion and lateral chromatic aberration were extracted from the Lensfun
+XML, indexed and serialized as JavaScript data. The extract includes 937 camera
+records and 1,242 centered rectilinear lens calibrations. The original XML
+contains additional measurements and projection types.
+
+Grain uses its own matching and image-processing code. A lens match requires
+an identified camera body, compatible mount, supported sensor area and a
+measured focal length or measurements bracketing that focal length. Grain
+linearly interpolates between like parameter sets. It omits out-of-range
+measurements and ambiguous exact matches. Chromatic-aberration compensation
+runs only when matching measurements exist. Vignetting is not included.
+
+Grain's LibRaw decoder remains responsible for the independent camera-color
+conversion of RAW files. Its existing notices and corresponding source are
+available at /third-party/README.txt.

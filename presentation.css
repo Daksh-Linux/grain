@@ -1,0 +1,114 @@
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) {
+  --project-bg: #252622;
+  --project-stage: #191a19;
+  --project-line: #42433c;
+  --project-muted: #b9b8ac;
+  --project-accent: #edab72;
+  width: min(860px, calc(100vw - 34px));
+  max-width: none;
+  max-height: 90dvh;
+  margin: auto;
+  padding: 0 22px 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #f3efe8;
+  background: var(--project-bg);
+  border: 1px solid var(--project-line);
+  border-radius: 14px;
+  box-shadow: 0 24px 80px #0008;
+}
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog)::backdrop { background: rgb(9 10 9 / .74); }
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) .project-heading {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 15px 22px; margin: 0 -22px 16px; background: var(--project-bg); border-bottom: 1px solid var(--project-line);
+}
+.project-heading h2 { margin: 0; font-size: 22px; font-weight: 650; line-height: 1.2; letter-spacing: -.035em; }
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) h3 { margin: 0; font-size: 15px; letter-spacing: -.01em; font-weight: 650; line-height: 1.4; }
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) p { color: var(--project-muted); line-height: 1.5; font-size: 13px; margin: 6px 0 12px; overflow-wrap: anywhere; }
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) p:empty { display: none; }
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) [role=status] { margin: 12px 0; color: #e1d6c9; }
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) button {
+  min-height: 36px; padding: 7px 11px; line-height: 1.3;
+  border: 1px solid var(--project-line); border-radius: 6px; color: #f3efe8; background: #30312d;
+}
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) button:hover:enabled { color: var(--project-accent); border-color: #737366; }
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) .project-primary { background: var(--project-accent); color: #251a12; border-color: var(--project-accent); font-weight: 650; }
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) .project-primary:hover:enabled { background: #f7bb89; color: #251a12; }
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) .project-close {
+  width: 36px; height: 36px; padding: 0; background: transparent; border-color: transparent; font: 24px/1 system-ui,sans-serif;
+}
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) :focus-visible { outline: 2px solid var(--project-accent); outline-offset: 2px; }
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) label { display: grid; gap: 4px; min-width: 0; color: var(--project-muted); font-size: 12px; }
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) label:has(>input[type=checkbox]) {
+  display: inline-flex; align-items: center; align-self: center; gap: 6px; color: #e5e2d9; font-size: 13px;
+}
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) :is(select,input:not([type=checkbox],[type=range])) {
+  max-width: 100%; min-width: 0; min-height: 36px; font: inherit; font-size: 14px; color: #f3efe8;
+  background: var(--project-stage); border: 1px solid var(--project-line); border-radius: 6px; padding: 6px 8px;
+}
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) input { accent-color: var(--project-accent); }
+.project-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(140px,100%),1fr)); align-items: end; gap: 10px; }
+.project-fields :is(select,input) { width: 100%; }
+.project-group { padding: 0 0 14px; margin: 0 0 14px; border-bottom: 1px solid var(--project-line); }
+.project-group > h3 { margin-bottom: 8px; }
+:is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) .tool-actions {
+  display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 12px 0;
+}
+.project-results { padding-top: 12px; border-top: 1px solid var(--project-line); }
+.no-captions figcaption, #grain-print { display: none; }
+#presentation-dialog:has(#presentation-content.batch) { width: min(490px,calc(100vw - 30px)); }
+#presentation-dialog [data-publication] label:first-child { flex: 1 1 135px; }
+#presentation-content.slide:not(:empty) { background: #151615; border-radius: 7px; }
+#presentation-content.slide img { display: block; max-width: 100%; max-height: 60dvh; margin: auto; object-fit: contain; }
+#presentation-content.sheet,.print-grid { display: grid; grid-template-columns: repeat(var(--grain-columns),minmax(0,1fr)); gap: 10px; }
+#presentation-content.gallery,#presentation-content.book { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(165px,100%),1fr)); gap: 12px; }
+#presentation-content figure,.print-grid figure { margin: 0; min-width: 0; break-inside: avoid; }
+#presentation-content figure img,.print-grid img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: contain; }
+#presentation-content figure img { background: var(--project-stage); border-radius: 6px; }
+#presentation-content figcaption,.print-grid figcaption { margin-top: 5px; font-size: 12px; overflow-wrap: anywhere; }
+#presentation-content figure input { width: 100%; }
+#compare-merge-dialog { width: min(1000px,calc(100vw - 34px)); }
+#compare-merge-dialog .cm-source,#panorama-dialog [data-sources] > div { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+#compare-merge-dialog .source-choice,#panorama-dialog .source-choice { flex: 1 1 150px; max-width: 530px; }
+#compare-merge-dialog .cm-source input { width: 5.5em; }
+#compare-merge-dialog [data-inspect] input { width: 100px; max-width: 100%; }
+#compare-merge-dialog .cm-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+#compare-merge-dialog figure { margin: 0; min-width: 0; }
+#compare-merge-dialog .cm-photo { display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 6px; background: var(--project-stage); height: min(42dvh,450px); }
+#compare-merge-dialog .cm-photo img { max-width: 100%; max-height: 100%; object-fit: contain; transform: scale(var(--cm-zoom,1)); transform-origin: var(--cm-x,50%) var(--cm-y,50%); }
+#compare-merge-dialog figcaption { overflow-wrap: anywhere; font-size: 12px; margin: 4px 0 0; }
+#photo-map-dialog .map-lookup { margin-bottom: 10px; }
+#photo-map-dialog [data-map] { display: block; width: 100%; height: auto; aspect-ratio: 2/1; touch-action: none; cursor: grab; background: #202d2d; border-radius: 6px; }
+#photo-map-dialog [data-map].placing { cursor: crosshair; }
+#photo-map-dialog [aria-pressed=true] { color: var(--project-accent); border-color: var(--project-accent); }
+#photo-map-dialog small { font-size: 11px; color: var(--project-muted); }
+#panorama-dialog [data-adjust] > h3 { margin-bottom: 8px; }
+#panorama-dialog [data-x],#panorama-dialog [data-y] { width: 8em; max-width: 100%; }
+#panorama-dialog [data-preview] { display: block; max-width: 100%; height: auto; max-height: 52dvh; margin: 8px auto; background: var(--project-stage); touch-action: none; cursor: move; }
+@media (max-width:560px) {
+  :is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) { width: 100%; max-height: 94dvh; padding: 0 14px 16px; border-radius: 10px; }
+  :is(#presentation-dialog, #compare-merge-dialog, #photo-map-dialog, #panorama-dialog) .project-heading { padding: 10px 14px; margin: 0 -14px 14px; }
+  #compare-merge-dialog .cm-photo { height: min(33dvh,210px); }
+  #presentation-content.gallery,#presentation-content.book { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #panorama-dialog [data-adjust] .tool-actions label { width: calc(50% - 4px); }
+  #panorama-dialog [data-adjust] .tool-actions label:first-child { width: 100%; }
+  #panorama-dialog [data-adjust] input { width: 100%; }
+}
+@media print {
+  html:has(body.grain-printing),body.grain-printing { height: auto!important; overflow: visible!important; background: white; color: #252622; }
+  body.grain-printing > :not(#grain-print) { display: none!important; }
+  body.grain-printing #grain-print { display: block!important; position: static; }
+  #presentation-dialog::backdrop { display: none; }
+  .print-grid { gap: 4mm; }
+  .print-grid figcaption { font: 9pt system-ui,sans-serif; }
+  .print-book .book-page { break-after: page; break-inside: avoid; color: #252622; padding: 6mm 0; }
+  .print-book .book-page:last-child { break-after: auto; }
+  .print-book .book-cover { padding: 10% 5%; font-family: Georgia,serif; text-align: center; }
+  .print-book .book-cover h1 { font-size: 29pt; overflow-wrap: anywhere; }
+  .print-book .book-cover img { max-height: 45vh; }
+  .print-book figure { margin: 0 0 5mm; break-inside: avoid; text-align: center; }
+  .print-book img { width: 100%; object-fit: contain; }
+  .print-book .book-1 img { max-height: 70vh; }
+  .print-book .book-2 img { max-height: 32vh; }
+  .print-book figcaption { font: 10pt Georgia,serif; margin-top: 3mm; overflow-wrap: anywhere; }
+}

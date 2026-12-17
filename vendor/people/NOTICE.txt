@@ -1,0 +1,33 @@
+People selection in Grain
+
+PP-HumanSeg estimates a foreground of people in a photograph. Grain runs the model
+in a worker on the user's device. Inverting its mask selects the background around
+the detected people. Saved masks contain a small confidence map which can be used
+without the model. First use downloads about 18 MB of model and runtime files from
+Grain. A service-worker-controlled session caches the verified files for later
+offline use when browser storage permits.
+
+Model
+
+Unmodified PP-HumanSeg floating-point ONNX model, from the Apache-2.0-licensed
+OpenCV Zoo distribution of PaddlePaddle's human segmentation model.
+Model publisher, licence statement and file revision:
+https://huggingface.co/opencv/human_segmentation_pphumanseg/tree/e876e63603f6c65c1a22576bfd5fc7c07ecf9eb9
+https://huggingface.co/opencv/human_segmentation_pphumanseg/blob/e876e63603f6c65c1a22576bfd5fc7c07ecf9eb9/README.md
+Original filename: human_segmentation_pphumanseg_2023mar.onnx
+Grain filename: people.onnx
+SHA-256: 552d8a984054e59b5d773d24b9b12022b22046ceb2bbc4c9aaeaceb36a9ddf24
+Full licence: /vendor/people/PP-HumanSeg-LICENSE.txt
+
+Runtime
+
+ONNX Runtime Web 1.23.2. Copyright (c) Microsoft Corporation.
+Unmodified ort.wasm.min.mjs and ort-wasm-simd-threaded.{mjs,wasm} from:
+https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.23.2.tgz
+Package SHA-512 (base64):
+T09JUtMn+CZLk3mFwqiH0lgQf+4S7+oYHHtk6uhaYAAJI95bTcKi5bOOZYwORXfS/RLZCjDDEXGWIuOCAFlEjg==
+Source release: https://github.com/microsoft/onnxruntime/tree/v1.23.2
+Full MIT licence: /vendor/people/ONNX-LICENSE.txt
+Upstream third-party notices: /vendor/people/ONNX-ThirdPartyNotices.txt
+
+The service worker includes the SHA-256 hashes of the exact runtime files.

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191a19">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/192.png">
+<link rel="apple-touch-icon" href="/icons/192.png">
+<link rel="manifest" href="/manifest.json">
+<title>Sign in · Grain</title>
+<script>
+  try {
+    if (localStorage.getItem("grain:theme")==="light") {
+      document.documentElement.dataset.theme="light";
+      document.querySelector('meta[name="theme-color"]').content="#f3efe8";
+    }
+  } catch {}
+</script>
+<style>
+  :root{
+    color-scheme:dark;
+    --paper:#191a19; --text:#f3efe8; --sub:#b5b2a9; --line:#454540;
+    --input:#232422; --field-line:#74756c; --accent:#edab72; --action:#edab72; --action-text:#281a10;
+    --error:#ffaea3; --sans:Inter,"Segoe UI",system-ui,sans-serif;
+    --serif:Baskervville,"Iowan Old Style","Palatino Linotype",Georgia,serif;
+  }
+  :root[data-theme="light"]{
+    color-scheme:light;
+    --paper:#f3efe8; --text:#272720; --sub:#59594f; --line:#aea99d;
+    --input:#faf7f1; --field-line:#898478; --accent:#884c21; --action:#75421f; --action-text:#fffaf2;
+    --error:#963e30;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+  .page{
+    display:grid;grid-template-columns:minmax(0,1.16fr) minmax(380px,.84fr);
+    grid-template-rows:auto 1fr auto;grid-template-areas:"photo head" "photo form" "photo foot";
+    min-height:100vh;min-height:100svh;margin:auto;max-width:2200px;
+  }
+  .masthead,.foot,.account{width:min(100% - 64px,398px);margin-inline:auto}
+  .masthead{grid-area:head;display:flex;align-items:center;justify-content:space-between;padding-block:clamp(24px,5vh,56px)}
+  .wordmark{display:inline-flex;align-items:center;gap:9px;font-size:29px;line-height:1;font-weight:650;letter-spacing:-.075em}
+  .wordmark svg{width:29px;height:29px;color:var(--accent)}
+  button,input{font:inherit}
+  button{cursor:pointer}
+  .theme,.reveal{display:inline-grid;place-items:center;color:var(--sub)}
+  .theme{width:44px;height:44px;background:transparent;border:1px solid var(--line);border-radius:50%}
+  .theme:hover,.reveal:hover{color:var(--text);background:var(--input)}
+  svg{display:block}
+  .theme svg,.reveal svg{width:19px;height:19px}
+  .theme .moon,:root[data-theme="light"] .theme .sun,.reveal .eye-off,.reveal[aria-pressed="true"] .eye{display:none}
+  :root[data-theme="light"] .theme .moon,.reveal[aria-pressed="true"] .eye-off{display:block}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .plate{grid-area:photo;min-width:0;min-height:0;position:relative;overflow:hidden;
+    margin:clamp(12px,1.35vw,24px) 0 clamp(12px,1.35vw,24px) clamp(12px,1.35vw,24px);
+    border-radius:5px;background:#353c31;color:#fff}
+  .plate img{position:absolute;width:100%;height:100%;display:block;object-fit:cover;object-position:45% 55%}
+  .plate::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(12,16,13,.83),rgba(12,16,13,.36) 19%,transparent 49%)}
+  .plate figcaption{position:absolute;bottom:clamp(28px,4vw,68px);left:clamp(25px,3.8vw,72px);right:24px;z-index:1}
+  .place{margin:0 0 9px;font-size:.72rem;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:#f8eada}
+  .photo-title{margin:0;font:400 clamp(35px,4.2vw,76px)/1.06 var(--serif);letter-spacing:-.046em;text-wrap:balance}
+  .credit{margin:10px 0 0;color:#e9e6df;font-size:.8rem;line-height:1.4}
+  .account{grid-area:form;align-self:center;padding-block:24px 42px}
+  h1{margin:0;font:400 clamp(42px,4.3vw,65px)/1.04 var(--serif);letter-spacing:-.055em;text-wrap:balance}
+  .sub{color:var(--sub);margin:13px 0 30px;line-height:1.5}
+  .field{margin-top:16px}
+  .field label{display:block;font-size:.88rem;font-weight:600;margin:0 0 7px}
+  .field input{display:block;width:100%;height:48px;padding:0 13px;background:var(--input);color:var(--text);
+    border:1px solid var(--field-line);border-radius:5px;font-size:16px}
+  .field input:focus{border-color:var(--accent)}
+  .field input[aria-invalid="true"]{border-color:var(--error)}
+  .password{position:relative}
+  .password input{padding-right:48px}
+  .reveal{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:transparent;border-radius:3px}
+  .hint{display:block;margin:6px 0 0;color:var(--sub);font-size:.8rem}
+  .submit{width:100%;min-height:48px;margin-top:23px;display:flex;align-items:center;justify-content:center;gap:9px;
+    border:0;border-radius:5px;font-weight:650;background:var(--action);color:var(--action-text)}
+  .submit:hover{filter:brightness(1.08)}
+  .submit:disabled{opacity:.63;cursor:wait}
+  .submit svg{width:16px;height:16px}
+  .error{color:var(--error);font-size:.88rem;margin:12px 0 0}
+  .switch{color:var(--sub);font-size:.91rem;margin:22px 0 0}
+  .switch a{color:var(--text);font-weight:600;text-underline-offset:3px}
+  .switch a:hover{color:var(--accent)}
+  .foot{grid-area:foot;display:flex;gap:8px;align-items:center;color:var(--sub);font-size:.78rem;padding-bottom:clamp(24px,4vh,44px)}
+  .foot svg{flex:none;width:15px;height:15px}
+  .symbols{position:absolute;width:0;height:0;overflow:hidden}
+  @media (max-width:720px){
+    .page{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-template-areas:"head" "photo" "form" "foot"}
+    .masthead,.foot,.account{width:min(100% - 40px,440px)}
+    .masthead{padding-block:12px}
+    .wordmark{font-size:27px}.wordmark svg{width:27px;height:27px}
+    .plate{margin:0 auto;width:min(100% - 32px,540px);height:clamp(125px,21svh,210px)}
+    .plate img{object-position:50% 55%}
+    .plate::after{background:linear-gradient(0deg,rgba(12,16,13,.81),transparent 90%)}
+    .plate figcaption{left:17px;bottom:12px}
+    .place{font-size:.62rem;letter-spacing:.08em;margin:0 0 2px}
+    .photo-title{font-size:25px}
+    .credit{margin:3px 0 0;font-size:.68rem}
+    .account{padding:30px 0 26px}
+    h1{font-size:43px}
+    .sub{margin:9px 0 20px}
+    .foot{padding-block:3px max(20px,env(safe-area-inset-bottom))}
+  }
+  @media (max-height:600px) and (min-width:721px){
+    .masthead{padding-block:14px}.account{padding-block:10px 20px}.foot{padding-bottom:14px}
+  }
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="sun-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+    <symbol id="moon-icon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.8 8.8 0 0 1 9.8 3.5a8.8 8.8 0 1 0 10.7 10.7Z"/></symbol>
+    <symbol id="eye-icon" viewBox="0 0 24 24"><path d="M2 12s3.7-6.5 10-6.5S22 12 22 12s-3.7 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+    <symbol id="eye-off-icon" viewBox="0 0 24 24"><path d="m3 3 18 18M5.8 6.8A18 18 0 0 0 2 12s3.7 6.5 10 6.5a11 11 0 0 0 4.4-.9M10 5.7a10 10 0 0 1 2-.2c6.3 0 10 6.5 10 6.5a17 17 0 0 1-2.4 3.1"/></symbol>
+  </defs>
+</svg>
+<main class="page">
+  <header class="masthead">
+    <div class="wordmark" aria-label="Grain">
+      <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 2.7 11.5 6.6v13.4L16 29.3 4.5 22.7V9.3Z"/><path d="m16 2.7 7.65 13.25M27.5 9.3l-7.65 13.25M27.5 22.7H12.2M16 29.3 8.35 16.05M4.5 22.7l7.65-13.25M4.5 9.3h15.3"/></svg>
+      <span>grain</span>
+    </div>
+    <button class="theme" id="themeBtn" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+      <svg class="sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><use href="#sun-icon"/></svg>
+      <svg class="moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><use href="#moon-icon"/></svg>
+    </button>
+  </header>
+  <figure class="plate">
+    <img src="/sample-landscape.jpg" width="1728" height="1152" alt="Golden sunrise above layered forest ridges in the Great Smoky Mountains" fetchpriority="high">
+    <figcaption>
+      <p class="place">Great Smoky Mountains National Park</p>
+      <p class="photo-title">Oconaluftee Valley</p>
+      <p class="credit">Thom McManus / National Park Service · April 2018</p>
+    </figcaption>
+  </figure>
+  <section class="account" aria-labelledby="title">
+    <h1 id="title">Welcome back.</h1>
+    <p class="sub" id="sub">Sign in to open your darkroom.</p>
+    <noscript><p class="error">Enable JavaScript to sign in and use the photo editor.</p></noscript>
+    <form id="form" method="post">
+      <div class="field">
+        <label for="un">Username</label>
+        <input type="text" id="un" name="username" required autocapitalize="none" autocorrect="off"
+          spellcheck="false" pattern="[a-z0-9_\-]{3,20}" autocomplete="username">
+        <small class="hint" id="nameHint" hidden>3–20 lowercase letters, numbers, hyphens or underscores.</small>
+      </div>
+      <div class="field">
+        <label for="pw">Password</label>
+        <div class="password">
+          <input type="password" id="pw" name="password" autocomplete="current-password" required>
+          <button class="reveal" type="button" aria-label="Show password" aria-controls="pw" aria-pressed="false">
+            <svg class="eye" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><use href="#eye-icon"/></svg>
+            <svg class="eye-off" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><use href="#eye-off-icon"/></svg>
+          </button>
+        </div>
+        <small class="hint" id="passwordHint" hidden>Use at least 8 characters.</small>
+      </div>
+      <div class="field" id="confirmWrap" hidden>
+        <label for="pw2">Confirm password</label>
+        <input type="password" id="pw2" name="confirmation" autocomplete="new-password" disabled>
+      </div>
+      <p class="error" id="err" role="alert" hidden></p>
+      <button class="submit" type="submit" id="btn"><span id="btnLabel">Sign in</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+      </button>
+    </form>
+    <p class="switch" id="switch" hidden></p>
+  </section>
+  <p class="foot">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M12 14v3"/></svg>
+    Originals and edits stay in this browser.
+  </p>
+</main>
+<script>
+  const get=id=>document.getElementById(id);
+  const themeBtn=get("themeBtn"), form=get("form"), btn=get("btn"), err=get("err");
+  const un=get("un"),pw=get("pw"),confirmation=get("pw2");
+  function showTheme(){
+    const light=document.documentElement.dataset.theme==="light";
+    const label=light?"Switch to dark theme":"Switch to light theme";
+    themeBtn.setAttribute("aria-label",label);themeBtn.title=label;
+    document.querySelector('meta[name="theme-color"]').content=light?"#f3efe8":"#191a19";
+    document.querySelector('meta[name="color-scheme"]').content=light?"light":"dark";
+  }
+  themeBtn.addEventListener("click",()=>{
+    const next=document.documentElement.dataset.theme==="light"?"dark":"light";
+    document.documentElement.dataset.theme=next;
+    try{localStorage.setItem("grain:theme",next);}catch{}
+    showTheme();
+  });
+  showTheme();
+
+  const reveal=document.querySelector(".reveal");
+  reveal.addEventListener("click",()=>{
+    const visible=pw.type==="password";
+    pw.type=visible?"text":"password";reveal.setAttribute("aria-pressed",String(visible));
+  });
+
+  let signup=location.pathname==="/signup", signupOpen=false, sending=false;
+  function paintMode(){
+    get("title").textContent=signup?"Create an account.":"Welcome back.";
+    get("sub").textContent=signup?"Set up your personal darkroom.":"Sign in to open your darkroom.";
+    get("btnLabel").textContent=signup?"Create account":"Sign in";
+    document.title=signup?"Create account · Grain":"Sign in · Grain";
+    pw.autocomplete=signup?"new-password":"current-password";
+    get("confirmWrap").hidden=!signup;confirmation.disabled=!signup;confirmation.required=signup;
+    get("nameHint").hidden=get("passwordHint").hidden=!signup;
+    if(signup){
+      un.setAttribute("aria-describedby","nameHint");pw.setAttribute("aria-describedby","passwordHint");
+    }else{
+      un.removeAttribute("aria-describedby");pw.removeAttribute("aria-describedby");
+    }
+    const links=get("switch");
+    links.hidden=!signup&&!signupOpen;
+    if(!links.hidden){
+      const a=document.createElement("a");
+      a.href=signup?"/login":"/signup";a.textContent=signup?"Sign in":"Create an account";
+      links.replaceChildren(signup?"Already have an account? ":"New to Grain? ",a);
+    }
+  }
+  paintMode();
+  fetch("/api/session",{cache:"no-store"}).then(response=>response.json()).then(session=>{
+    if(session.authed){location.href="/";return;}
+    signupOpen=!!session.signup;
+    if(signup&&!signupOpen)signup=false;
+    paintMode();
+  }).catch(()=>{});
+
+  function showError(message,field){
+    err.textContent=message;err.hidden=false;
+    if(field){field.setAttribute("aria-invalid","true");field.focus();}
+  }
+  form.addEventListener("input",event=>{
+    event.target.removeAttribute("aria-invalid");err.hidden=true;
+  });
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(sending)return;
+    err.hidden=true;
+    const username=un.value.trim().toLowerCase(),password=pw.value;
+    if(signup){
+      if(!/^[a-z0-9_-]{3,20}$/.test(username)){showError("Choose a username with 3–20 lowercase letters, numbers, hyphens or underscores.",un);return;}
+      if(password.length<8){showError("Use at least 8 characters for your password.",pw);return;}
+      if(password!==confirmation.value){showError("Enter the same password in both fields.",confirmation);return;}
+    }
+    sending=true;btn.disabled=true;
+    try{
+      const response=await fetch(signup?"/api/auth/signup":"/api/auth/login",{method:"POST",
+        headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password})});
+      if(response.ok){location.href="/";return;}
+      const data=await response.json().catch(()=>({}));
+      showError(data.error || "Could not complete your request. Try again.");
+    }catch{
+      showError("Could not reach Grain. Check your connection and try again.");
+    }finally{
+      sending=false;btn.disabled=false;
+    }
+  });
+</script>
+</body>
+</html>

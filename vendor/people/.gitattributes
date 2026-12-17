@@ -1,0 +1,4 @@
+# Release bytes are verified by the browser before caching.
+*.mjs -text
+*.onnx -text
+*.wasm -text

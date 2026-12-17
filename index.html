@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1b1c1a">
+<title>Grain · Photo editor</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/192.png">
+<link rel="apple-touch-icon" href="/icons/192.png">
+<link rel="stylesheet" href="/editor.css">
+<link rel="stylesheet" href="/presentation.css">
+<link rel="stylesheet" href="/workspace.css">
+<link rel="stylesheet" href="/library-ui.css">
+<link rel="stylesheet" href="/masks-ui.css">
+</head>
+<body>
+<div id="app" class="empty-workspace">
+  <header class="app-header">
+    <span class="brand" data-icon="aperture">grain</span>
+    <button id="btn-library" class="header-library" data-icon="library" aria-expanded="false" aria-controls="library-panel">Library</button>
+    <span class="spacer"></span>
+    <button id="btn-add" class="header-import" data-icon="import" aria-label="Import photos" title="Import photos" disabled><span>Import</span></button>
+    <button id="btn-share-photo" class="header-share" data-icon="share" aria-label="Share edited photo" title="Share edited photo" disabled><span>Share</span></button>
+    <button id="btn-export" class="primary" data-icon="export" aria-haspopup="dialog" disabled>Export</button>
+    <div class="account-area"><span id="whoami" title="Signed in as"></span><button id="btn-out" data-icon="signout" title="Sign out" aria-label="Sign out"></button></div>
+  </header>
+
+  <dialog id="library-panel" class="library-panel" aria-labelledby="library-title">
+    <div class="library-heading">
+      <h2 id="library-title">Library</h2>
+      <button type="button" id="library-close" class="lib-close" aria-label="Close library">×</button>
+    </div>
+    <div class="library-tabs" role="tablist" aria-label="Library">
+      <button type="button" id="library-tab-browse" role="tab" aria-controls="library-browse" aria-selected="true">Browse</button>
+      <button type="button" id="library-tab-projects" role="tab" aria-controls="library-projects" aria-selected="false" tabindex="-1">Projects</button>
+      <button type="button" id="library-tab-device" role="tab" aria-controls="library-device" aria-selected="false" tabindex="-1">Device</button>
+    </div>
+    <div class="library-body">
+      <section id="library-browse" role="tabpanel" aria-labelledby="library-tab-browse">
+        <form id="catalog-filters" role="search" aria-label="Find photos">
+          <div class="library-searchbar">
+            <label>Search photos<input id="catalog-query" type="search" placeholder="Filename, keyword, camera or lens"></label>
+            <label>Sort by<select id="catalog-sort"><option value="added">Newest import</option><option value="name">Filename</option><option value="rating">Highest rating</option></select></label>
+          </div>
+          <details id="library-filters">
+            <summary>Filters and saved searches<span id="library-filter-count"></span></summary>
+            <div class="library-filter-fields">
+              <label>Album<select id="catalog-album"><option value="">All albums</option></select></label>
+              <label>Rating<select id="catalog-min"><option value="0">Any rating</option><option value="1">1+ stars</option><option value="2">2+ stars</option><option value="3">3+ stars</option><option value="4">4+ stars</option><option value="5">5 stars</option></select></label>
+              <label>Flag<select id="catalog-flag"><option value="all">Any flag</option><option value="pick">Picks</option><option value="reject">Rejected</option><option value="">Unflagged</option></select></label>
+              <label>Colour label<select id="catalog-label"><option value="">Any colour</option></select></label>
+            </div>
+            <div class="library-saved-search">
+              <label>Saved searches<select id="catalog-searches"><option value="">Choose a search</option></select></label>
+              <button type="button" id="catalog-save-search">Save current search</button>
+              <button type="button" id="catalog-delete-search" disabled>Delete saved search</button>
+            </div>
+          </details>
+        </form>
+        <div class="library-results-bar">
+          <output id="catalog-count" aria-live="polite"></output>
+          <button type="button" id="catalog-clear" hidden>Clear filters</button>
+          <div class="library-actions">
+            <button type="button" id="grid-open">Expand grid</button>
+          </div>
+        </div>
+        <div id="library-grid-slot"></div>
+        <div id="library-empty" class="library-empty" hidden>
+          <h3 id="library-empty-title"></h3><button type="button" id="library-empty-action"></button>
+        </div>
+      </section>
+      <section id="library-projects" role="tabpanel" aria-labelledby="library-tab-projects" hidden>
+        <div class="library-group">
+          <h3>Current photo</h3>
+          <div class="library-command-list">
+            <button type="button" id="library-export">Export photo</button>
+            <button type="button" id="library-share">Share edited copy</button>
+          </div>
+        </div>
+        <div class="library-group">
+          <h3>Compare and merge</h3>
+          <div id="presentation-actions" class="library-command-list">
+            <button type="button" id="pano-open">Stitch panorama</button>
+          </div>
+        </div>
+        <div class="library-group">
+          <h3>Publish a collection</h3>
+          <p id="library-output-scope"></p>
+          <div id="library-output-actions" class="library-command-list"></div>
+        </div>
+      </section>
+      <section id="library-device" role="tabpanel" aria-labelledby="library-tab-device" hidden>
+        <div class="library-group">
+          <h3>Backup and transfer</h3>
+          <p>A library backup includes your originals and edits. Export an edit set to transfer adjustments separately.</p>
+          <div class="library-command-list">
+            <button type="button" id="btn-backup">Back up library</button>
+            <button type="button" id="btn-restore">Restore backup</button>
+            <button type="button" id="btn-edits-export">Export edit set</button>
+          </div>
+        </div>
+        <div class="library-group">
+          <h3>Local storage and offline access</h3>
+          <p id="storage-info" aria-live="polite"></p>
+          <div class="offline-settings">
+            <label><input type="checkbox" id="offline-enable"> Allow offline access on this device</label>
+            <button type="button" id="btn-offline-raw">Prepare RAW for offline use</button>
+          </div>
+          <p id="offline-info"></p>
+        </div>
+        <div class="library-group" id="library-camera-folder" hidden>
+          <h3>Camera import</h3>
+          <button type="button" id="watch-folder" hidden>Watch a camera folder</button>
+          <p id="watch-status" aria-live="polite" hidden></p>
+        </div>
+        <details class="library-credits">
+          <summary>Licences and source</summary>
+          <ul>
+            <li><a href="/third-party/README.txt" target="_blank" rel="noopener">LibRaw licences and source</a> · <a href="/third-party/grain-libraw-0.21.5-source.tar.gz">Download decoder source</a></li>
+            <li><a href="/vendor/people/NOTICE.txt" target="_blank" rel="noopener">People selection model and runtime licences</a></li>
+            <li><a href="/vendor/lensfun/NOTICE.txt" target="_blank" rel="noopener">Lens calibration data, attribution and source</a></li>
+          </ul>
+        </details>
+      </section>
+      <p id="library-status" role="status"></p>
+    </div>
+  </dialog>
+
+  <main class="editing-layout">
+    <nav id="tool-rail" aria-label="Editor tools">
+      <button id="rail-edit" data-tool="edit" data-icon="edit" aria-pressed="true">Edit</button>
+      <button data-group="crop" data-icon="crop" aria-pressed="false">Crop</button>
+      <button data-group="masks" data-icon="masks" aria-pressed="false">Masks</button>
+      <button data-group="retouch" data-icon="retouch" aria-pressed="false">Retouch</button>
+      <button data-group="looks" data-icon="looks" aria-pressed="false">Looks</button>
+      <button data-group="organize" data-icon="organize" aria-pressed="false">Organize</button>
+    </nav>
+    <section id="photo-workspace" aria-label="Photo workspace">
+      <div class="workspace-bar">
+        <div class="photo-id"><span data-icon="image" aria-hidden="true"></span><span id="fname"></span><span id="frame-meta"></span></div>
+        <div class="history-actions">
+          <button id="btn-undo" disabled data-icon="undo" title="Undo (Ctrl/⌘ Z)" aria-label="Undo"></button>
+          <button id="btn-redo" disabled data-icon="redo" title="Redo (Ctrl/⌘ Shift Z)" aria-label="Redo"></button>
+          <button id="focus-view" data-icon="focus" aria-pressed="false" aria-label="Enter focus view" title="Enter focus view"></button>
+        </div>
+      </div>
+    <div id="stage">
+      <canvas id="cv" class="source-canvas" hidden aria-hidden="true"></canvas>
+      <div id="image-frame" hidden>
+        <canvas id="preview" aria-label="Edited photo preview"></canvas>
+      </div>
+      <div id="empty">
+        <img class="welcome-landscape" src="/sample-landscape.jpg" alt="">
+        <div class="welcome-copy">
+          <h1>Open a photo.</h1>
+          <p>Drop a RAW, JPEG or PNG here to start editing on your device.</p>
+          <div class="welcome-actions">
+            <button id="empty-import" class="primary" data-icon="import" disabled>Import photos</button>
+            <button id="empty-sample" data-icon="play" disabled>Try the sample</button>
+          </div>
+        </div>
+        <small class="image-credit">Oconaluftee Valley · Thom McManus / NPS</small>
+      </div>
+      <div id="viewport-tools" aria-label="View controls"></div>
+    </div>
+    <section id="film-dock" aria-label="Filmstrip">
+      <div class="film-bar">
+        <button id="toggle-film" data-icon="film" aria-expanded="true" aria-controls="strip">Filmstrip</button>
+        <span id="film-count"></span>
+        <button id="film-browse" data-icon="library" aria-label="Browse library" title="Browse library"></button>
+      </div>
+      <div id="strip" aria-label="Photos in filmstrip"></div>
+    </section>
+    </section>
+    <aside id="panel">
+      <div class="inspector-head"><h1 id="inspector-title">Adjustments</h1><button id="inspector-help" data-icon="help" aria-label="Editor controls and shortcuts" title="Editor controls and shortcuts" aria-haspopup="dialog"></button></div>
+      <div id="panel-scroll" role="region" aria-label="Tool adjustments and histogram" tabindex="0">
+        <div id="adjust-sections">
+          <details id="histogram-disclosure"><summary>Histogram</summary><div class="group" id="g-histogram"></div></details>
+        </div>
+        <div class="group active" id="g-light"><h2>light</h2></div>
+        <div class="group" id="g-colour" hidden><h2>colour</h2></div>
+        <div class="group" id="g-detail" hidden><h2>detail</h2></div>
+        <div class="group" id="g-curve" hidden>
+          <h2>tone curve</h2>
+          <label>Channel <select id="curve-channel"><option value="-1">Composite</option><option value="0">Red</option><option value="1">Green</option><option value="2">Blue</option></select></label>
+          <canvas id="curve" width="260" height="260" title="drag to shape · click to add a point · double-click a point to remove it"></canvas>
+          <div class="tool-actions"><button id="btn-curve-remove" disabled>remove selected point</button></div>
+        </div>
+        <div class="group" id="g-hsl" hidden></div>
+        <div class="group" id="g-grade" hidden><h2>Three-way colour grading</h2></div>
+        <div class="group" id="g-crop" hidden><div id="crop-panel"></div></div>
+        <div class="group" id="g-retouch" hidden></div>
+        <div class="group" id="g-optics" hidden></div>
+        <div class="group" id="g-masks" hidden>
+          <div id="mask-selectors"><div class="mask-create">
+            <label class="mask-caption" for="mask-kind">New mask</label>
+            <div class="mask-select-row">
+              <select id="mask-kind" aria-label="New mask shape">
+                <optgroup label="Draw"><option value="brush">Brush</option><option value="linear">Linear gradient</option><option value="radial">Radial gradient</option></optgroup>
+                <optgroup label="Sample"><option value="luminance">Luminance range</option><option value="hue">Hue range</option><option value="region">Connected color</option><option value="sky-color">Sky color estimate</option></optgroup>
+                <optgroup label="Detect on device"><option value="person">People</option><option value="person-background">Background around people</option></optgroup>
+              </select>
+              <button id="mask-add" aria-label="Add mask" disabled><span aria-hidden="true">+</span> Add</button>
+            </div>
+            <button id="mask-region-options" class="mask-link" hidden>Selection options</button>
+          </div>
+          <div id="mask-active-row" hidden>
+            <label class="mask-caption" for="mask-list">Active mask <span id="mask-count"></span></label>
+            <select id="mask-list"></select>
+          </div></div>
+          <div id="mask-drawing-controls" hidden>
+            <div class="mask-heading"><span class="mask-caption" id="mask-mode-title">On photo</span><label class="mask-check"><input id="mask-show-overlay" type="checkbox" checked> Overlay</label></div>
+            <select id="mask-action" aria-label="On-photo tool" hidden></select>
+            <div id="mask-mode-buttons" role="group" aria-labelledby="mask-mode-title"></div>
+            <p id="mask-draw-hint" class="hint"></p>
+            <p id="mask-key-hint" class="hint" hidden>Use arrows to position the tool. Enter starts or finishes, Escape cancels, and [ or ] changes brush radius.</p>
+            <button id="mask-return-active" class="mask-link" hidden>Cancel new mask</button>
+            <div id="mask-brush-controls">
+              <div class="mask-value-row"><label for="mask-brush-size-slider">Radius</label><input id="mask-brush-size-slider" type="range" min=".1" max="30" step=".1" value="4"><span class="mask-number"><input id="mask-brush-size" aria-label="Brush radius in percent of the short edge" type="number" min=".1" max="30" step=".1" value="4"><span>%</span></span></div>
+              <div class="mask-value-row"><label for="mask-brush-feather-slider">Feather</label><input id="mask-brush-feather-slider" type="range" min="0" max="100" step="1" value="65"><span class="mask-number"><input id="mask-brush-feather" aria-label="Brush feather in percent" type="number" min="0" max="100" step="1" value="65"><span>%</span></span></div>
+              <div class="mask-value-row"><label for="mask-brush-strength-slider">Strength</label><input id="mask-brush-strength-slider" type="range" min="1" max="100" step="1" value="100"><span class="mask-number"><input id="mask-brush-strength" aria-label="Brush strength in percent" type="number" min="1" max="100" step="1" value="100"><span>%</span></span></div>
+              <details id="mask-stroke-options" hidden>
+                <summary id="mask-stroke-title">Stroke settings</summary>
+                <div class="mask-select-row"><select id="mask-stroke" aria-label="Choose a stroke to edit"><option value="-1">Next stroke</option></select><button id="mask-delete-stroke" disabled>Remove stroke</button></div>
+              </details>
+            </div>
+          </div>
+          <div id="mask-controls" hidden>
+            <div class="mask-heading"><h3 class="mask-caption">Adjustments</h3><label class="mask-check"><input type="checkbox" id="mask-invert"> Invert</label></div>
+            <div id="mask-adjustment-fields"></div>
+            <details id="mask-placement" hidden>
+              <summary id="mask-placement-title">Placement</summary>
+              <div id="mask-fields"></div>
+              <canvas id="mask-map" aria-label="Mask on the uncropped photo. For gradients, click to position the center or use the position fields."></canvas>
+            </details>
+            <button id="mask-remove" class="mask-link">Remove mask</button>
+          </div>
+          <button id="repair-copy" class="mask-link" disabled>Repair an object in a copy</button>
+        </div>
+        <div class="group" id="g-looks" hidden>
+          <section class="inspector-section"><h2><label for="grain-look">Grain looks</label></h2>
+          <select id="grain-look"><option value="">Choose a look</option></select>
+          <button id="btn-grain-look" disabled>Apply look</button>
+          </section>
+          <section class="inspector-section"><h2><label for="preset-list">Device presets</label></h2>
+          <select id="preset-list"><option value="">choose a preset</option></select>
+          <div class="tool-actions">
+            <button id="btn-preset-save" disabled>Save preset</button>
+            <button id="btn-preset-apply" disabled>Apply</button>
+            <button id="btn-preset-delete" disabled>Delete</button>
+          </div></section>
+          <section class="inspector-section"><h2>Photo versions</h2>
+          <label for="version-name">Version name</label>
+          <input id="version-name" maxlength="80" type="text">
+          <button id="version-save" disabled>Save current version</button>
+          <select id="version-list" aria-label="Saved photo versions"></select>
+          <div class="tool-actions"><button id="version-apply" disabled>Restore version</button><button id="version-delete" disabled>Delete version</button></div>
+          </section>
+          <section class="inspector-section"><h2>Transfer adjustments</h2><div class="tool-actions">
+            <button id="btn-copy" disabled>Copy edits</button><button id="btn-paste" disabled>Paste edits</button>
+          </div></section>
+        </div>
+        <div class="group" id="g-organize" hidden>
+          <h2>Organize photo</h2>
+          <form id="photo-catalog" class="catalog-fields">
+            <label>Star rating<select id="photo-rating"><option value="0">Unrated</option><option value="1">1 star</option><option value="2">2 stars</option><option value="3">3 stars</option><option value="4">4 stars</option><option value="5">5 stars</option></select></label>
+            <label>Flag<select id="photo-flag"><option value="">Unflagged</option><option value="pick">Pick</option><option value="reject">Reject</option></select></label>
+            <label>Colour label<select id="photo-label"><option value="">None</option></select></label>
+            <label>Albums<input id="photo-albums" type="text" placeholder="Separate names with commas"></label>
+            <label>Keywords<input id="photo-keywords" type="text" placeholder="Separate keywords with commas"></label>
+            <button type="submit" disabled>Save photo details</button>
+          </form>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <div class="panel-foot">
+          <button id="btn-cmp" data-icon="compare" disabled>Hold for original</button>
+          <button id="btn-reset" data-icon="reset" disabled>Reset edits</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="status-line"><span id="network-status" class="badge" aria-live="polite">Connecting</span><span id="status" role="status" aria-live="polite"></span></footer>
+</div>
+<dialog id="workspace-help" aria-labelledby="help-title">
+  <h2 id="help-title">Editor controls</h2>
+  <dl><dt>Fit photo</dt><dd><kbd>F</kbd></dd><dt>View at 100%</dt><dd><kbd>1</kbd></dd>
+    <dt>Zoom</dt><dd><kbd>+</kbd> <kbd>−</kbd></dd><dt>Undo</dt><dd><kbd>Ctrl / ⌘</kbd> <kbd>Z</kbd></dd>
+    <dt>Fine slider adjustment</dt><dd><kbd>Shift</kbd> + drag</dd></dl>
+  <p>Select a slider value to type an exact adjustment.</p><form method="dialog"><button autofocus>Close</button></form>
+</dialog>
+
+<input type="file" id="file" accept=".json,.grain,image/*,.cr3,.cr2,.nef,.arw,.raf,.dng,.orf,.rw2,.pef,.srw" multiple hidden>
+<input type="file" id="restore-file" accept=".grain,application/octet-stream" hidden>
+<dialog id="catalog-grid" aria-labelledby="grid-title"><h2 id="grid-title">Photo grid</h2><button id="grid-close">Close</button>
+  <div id="grid-scroll" tabindex="0"><div id="grid-items"></div></div>
+</dialog>
+<dialog id="share-photo-dialog" aria-labelledby="share-photo-title">
+  <div class="share-heading"><h2 id="share-photo-title">Share edited photo</h2><button id="share-close" aria-label="Close sharing">×</button></div>
+  <img id="share-preview" alt="Preview of the edited copy" decoding="async">
+  <p id="share-photo-name"></p>
+  <p id="share-photo-help"></p>
+  <div class="tool-actions">
+    <button id="share-choose">Choose an app</button>
+    <button id="share-download" class="primary">Save a copy</button>
+  </div>
+</dialog>
+
+<script defer src="/retouch.js"></script>
+<script defer src="/mask-drawing.js"></script>
+<script defer src="/mask-refinement.js"></script>
+<script defer src="/mask-range.js"></script>
+<script defer src="/mask-raster.js"></script>
+<script defer src="/vendor/lensfun/profiles.js"></script>
+<script defer src="/lens-profiles.js"></script>
+<script defer src="/optics.js"></script>
+<script defer src="/editor.js"></script>
+<script defer src="/recovery.js"></script>
+<script defer src="/sliders.js"></script>
+<script defer src="/viewport.js"></script>
+<script defer src="/export.js"></script>
+<script defer src="/tools.js"></script>
+<script defer src="/catalog.js"></script>
+<script defer src="/masks.js"></script>
+<script defer src="/selection.js"></script>
+<script defer src="/region-selection.js"></script>
+<script defer src="/patch-repair.js"></script>
+<script defer src="/offline.js"></script>
+<script defer src="/presentation.js"></script>
+<script defer src="/photo-scratch.js"></script>
+<script defer src="/compare-merge.js"></script>
+<script defer src="/panorama.js"></script>
+<script defer src="/panorama-export.js"></script>
+<script defer src="/photo-map.js"></script>
+<script defer src="/workspace.js"></script>
+<script defer src="/boot.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "library": "LibRaw",
+  "version": "0.21.5",
+  "source_url": "https://www.libraw.org/data/LibRaw-0.21.5.tar.gz",
+  "source_archive_sha256": "a74a2e68303d3b9219f82318f935b28c5c4abd7f2c9f7dbf8faa4997c9038305",
+  "source_comparison": "All 231 copied source files match the official archive; no local LibRaw patches.",
+  "emscripten_version": "6.0.9",
+  "emscripten_commit": "4e4223852a0835923411059a3929907d7df1232e",
+  "sdk_release": "f04ea239d533260dd1db760dd2d668d5f9a88d6b",
+  "node_version": "24.19.0",
+  "wasm_lab_js_wasm_and_staging_match": true,
+  "served_decoder_sha256": {
+    "libraw.js": "e2bfdef7b66fa0313166b6502646d4ab9d71b8b0c01e8e18faef6da5b30d623c",
+    "libraw.wasm": "9394e35ea545e6e70b39eded21948af535daf7a0e0b3b83907fbb81f620e5e07"
+  },
+  "wrapper_sha256": "013987eb3e8bddfe666fb7edf5e7d8df7ca751ef9ecee9ba95406f127df9c45d",
+  "clean_rebuild_verified_in_this_task": false,
+  "portable_recipe_sha256": "13401892e55c89cd36d8c54851b22a5055e793f864fe67aab6f9a2f936e161f8",
+  "packaging_note": "Portable build recipe included. The original machine-specific wrapper script is omitted. All library source files are unchanged."
+}
